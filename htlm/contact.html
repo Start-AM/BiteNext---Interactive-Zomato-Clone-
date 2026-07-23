@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help & Contact Us | BiteNext</title>
+  <meta name="description" content="Get help with your BiteNext order, contact our support team, or browse our FAQs.">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* Hero */
+    .contact-hero {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      padding: 80px 20px; text-align: center; color: white;
+    }
+    .contact-hero h1 { font-size: 44px; font-weight: 900; margin-bottom: 12px; }
+    .contact-hero p { font-size: 18px; opacity: 0.88; margin-bottom: 36px; }
+    .hero-search-wrap {
+      max-width: 560px; margin: 0 auto;
+      display: flex; background: white; border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .hero-search-wrap input { flex: 1; padding: 16px; border: none; outline: none; font-size: 15px; color: var(--text-primary); }
+    .hero-search-wrap button { background: #1C1C1C; color: white; padding: 0 24px; font-size: 18px; border: none; cursor: pointer; }
+
+    /* Quick help */
+    .quick-help { padding: 60px 0; }
+    .qh-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .qh-card {
+      text-align: center; padding: 32px 20px; background: white;
+      border-radius: var(--radius-md); border: 1.5px solid var(--border);
+      cursor: pointer; transition: all var(--transition);
+    }
+    .qh-card:hover { border-color: var(--red); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .qh-card .qhc-icon { font-size: 40px; margin-bottom: 14px; }
+    .qh-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .qh-card p { font-size: 13px; color: var(--text-secondary); }
+
+    /* Contact layout */
+    .contact-layout {
+      display: grid; grid-template-columns: 1fr 400px; gap: 40px;
+      max-width: 1100px; margin: 0 auto; padding: 60px 20px;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-question {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 0; cursor: pointer; font-size: 15px; font-weight: 600;
+      transition: color var(--transition);
+    }
+    .faq-question:hover { color: var(--red); }
+    .faq-toggle { font-size: 20px; color: var(--red); transition: transform 0.3s; flex-shrink: 0; }
+    .faq-item.open .faq-toggle { transform: rotate(45deg); }
+    .faq-answer {
+      display: none; padding-bottom: 20px;
+      font-size: 14px; color: var(--text-secondary); line-height: 1.8;
+    }
+    .faq-item.open .faq-answer { display: block; animation: fadeIn 0.25s ease; }
+
+    /* Contact form */
+    .contact-form-card {
+      background: white; border-radius: var(--radius-lg);
+      border: 1px solid var(--border); padding: 32px;
+      height: fit-content; position: sticky; top: 80px;
+    }
+    .contact-form-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .contact-form-card p { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+
+    /* Contact info */
+    .contact-info { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+    .ci-item {
+      display: flex; align-items: flex-start; gap: 14px; padding: 16px;
+      background: var(--bg); border-radius: var(--radius-md); border: 1px solid var(--border);
+    }
+    .ci-item .ci-icon { font-size: 24px; flex-shrink: 0; }
+    .ci-item h5 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .ci-item p { font-size: 13px; color: var(--text-secondary); }
+    .ci-item a { color: var(--red); font-weight: 600; font-size: 13px; }
+
+    /* Team section */
+    .team-section { background: var(--bg); padding: 60px 0; }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .team-card { text-align: center; background: white; border-radius: var(--radius-md); padding: 28px 20px; border: 1px solid var(--border); }
+    .team-avatar { width: 70px; height: 70px; border-radius: 50%; background: var(--red-light); color: var(--red); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 12px; }
+    .team-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .team-role { font-size: 13px; color: var(--text-muted); }
+
+    /* Chat bubble */
+    .chat-float {
+      position: fixed; bottom: 30px; right: 30px;
+      width: 60px; height: 60px; border-radius: 50%; background: var(--red);
+      color: white; font-size: 26px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(226,55,68,0.5);
+      transition: all var(--transition); z-index: 500;
+    }
+    .chat-float:hover { transform: scale(1.1); }
+
+    @media (max-width: 900px) {
+      .qh-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-layout { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+<div id="toast"></div>
+
+<!-- Hero -->
+<div class="contact-hero">
+  <h1>👋 How can we help?</h1>
+  <p>Search your issue or browse through our help categories</p>
+  <div class="hero-search-wrap">
+    <input type="text" id="helpSearch" placeholder="Search for help (e.g., cancel order, refund, delivery)..." oninput="filterFAQs(this.value)">
+    <button onclick="filterFAQs(document.getElementById('helpSearch').value)">🔍</button>
+  </div>
+</div>
+
+<!-- Quick Help Cards -->
+<section class="quick-help">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center;margin-bottom:8px">Quick Help</h2>
+    <p class="section-subtitle" style="text-align:center">Browse common topics</p>
+    <div class="qh-grid">
+      <div class="qh-card" onclick="scrollToFAQ('order')">
+        <div class="qhc-icon">🛵</div>
+        <h4>Order Issues</h4>
+        <p>Track, cancel, or report problems with your delivery</p>
+      </div>
+      <div class="qh-card" onclick="scrollToFAQ('payment')">
+        <div class="qhc-icon">💳</div>
+        <h4>Payment & Refunds</h4>
+        <p>Billing issues, failed payments, and refund status</p>
+      </div>
+      <div class="qh-card" onclick="scrollToFAQ('account')">
+        <div class="qhc-icon">👤</div>
+        <h4>Account & Profile</h4>
+        <p>Login issues, account settings, and profile changes</p>
+      </div>
+      <div class="qh-card" onclick="window.location='restaurants.html'">
+        <div class="qhc-icon">🍽️</div>
+        <h4>Restaurant Partner</h4>
+        <p>Partner with us or report a restaurant issue</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<div class="contact-layout">
+  <!-- FAQs -->
+  <div>
+    <h2 style="font-size:26px;font-weight:700;margin-bottom:8px">❓ Frequently Asked Questions</h2>
+    <p style="color:var(--text-secondary);margin-bottom:32px">Find answers to the most common questions</p>
+
+    <div id="faqContainer"></div>
+  </div>
+
+  <!-- Contact Form -->
+  <div>
+    <div class="contact-form-card">
+      <h3>📩 Send Us a Message</h3>
+      <p>Our support team replies within 24 hours</p>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input class="form-control" id="cName" placeholder="Your full name" type="text">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input class="form-control" id="cEmail" placeholder="your@email.com" type="email">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input class="form-control" id="cPhone" placeholder="+91 XXXXX XXXXX" type="tel">
+      </div>
+      <div class="form-group">
+        <label>Issue Category</label>
+        <select class="form-control" id="cCategory">
+          <option value="">Select a category</option>
+          <option>Order not delivered</option>
+          <option>Wrong food delivered</option>
+          <option>Payment/Refund issue</option>
+          <option>Account problem</option>
+          <option>Restaurant complaint</option>
+          <option>App/Website issue</option>
+          <option>Feedback & Suggestions</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Order ID (if applicable)</label>
+        <input class="form-control" placeholder="#ORD-XXXX" type="text">
+      </div>
+      <div class="form-group">
+        <label>Describe your issue</label>
+        <textarea class="form-control" id="cMessage" rows="4" placeholder="Please describe your issue in detail..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="submitForm()">Submit Request →</button>
+    </div>
+
+    <!-- Contact Info -->
+    <div class="contact-info">
+      <div class="ci-item">
+        <span class="ci-icon">📞</span>
+        <div>
+          <h5>Customer Helpline</h5>
+          <p>Available 24×7 for urgent order issues</p>
+          <a href="tel:+918068660000">+91-8068660000</a>
+        </div>
+      </div>
+      <div class="ci-item">
+        <span class="ci-icon">✉️</span>
+        <div>
+          <h5>Email Support</h5>
+          <p>For non-urgent queries</p>
+          <a href="mailto:support@bitenext.com">support@bitenext.com</a>
+        </div>
+      </div>
+      <div class="ci-item">
+        <span class="ci-icon">🏢</span>
+        <div>
+          <h5>Corporate Office</h5>
+          <p>Ground Floor, 12A, 94 Meghdoot, Nehru Place, New Delhi – 110019</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Team Section -->
+<section class="team-section">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center;margin-bottom:8px">Our Support Team</h2>
+    <p class="section-subtitle" style="text-align:center;margin-bottom:36px">Real people ready to help you</p>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar">A</div><div class="team-name">Ananya Singh</div><div class="team-role">Customer Success</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:#e8f5e9;color:var(--green)">R</div><div class="team-name">Rohan Mehta</div><div class="team-role">Order Support</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:#fff3e8;color:var(--orange)">P</div><div class="team-name">Priya Nair</div><div class="team-role">Payments Specialist</div></div>
+      <div class="team-card"><div class="team-avatar" style="background:#e8eaf6;color:#5c6bc0">K</div><div class="team-name">Karan Sharma</div><div class="team-role">Restaurant Partner</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Chat Float -->
+<div class="chat-float" onclick="showToast('Live chat starting...')" title="Live Chat">💬</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  injectNavbar(''); injectFooter();
+
+  const FAQS = [
+    { cat:'order', q:'How can I track my order?', a:'You can track your order in real-time through the BiteNext app or website. Go to "My Orders" in your profile, select the active order, and you\'ll see a live map with your delivery partner\'s location.' },
+    { cat:'order', q:'Can I cancel my order?', a:'You can cancel your order within a few minutes of placing it. Go to "My Orders", select the order and click "Cancel". If the restaurant has already started preparing, cancellation may not be possible.' },
+    { cat:'order', q:'What if I receive the wrong order?', a:'If you receive a wrong order, please report it immediately through the app or contact our support team. We\'ll arrange a refund or replacement as quickly as possible.' },
+    { cat:'order', q:'Why is my delivery taking longer than estimated?', a:'Delays can happen due to heavy traffic, high order volumes, or bad weather. The estimated delivery time is an approximation. You can track live updates in the app.' },
+    { cat:'payment', q:'When will I receive my refund?', a:'Refunds are processed within 5-7 business days to your original payment method. For UPI payments, it may take 2-3 business days. For cash payments, refund is added as BiteNext credits.' },
+    { cat:'payment', q:'My payment failed but money was deducted. What should I do?', a:'If your payment was deducted but the order wasn\'t placed, the amount will be automatically reversed to your account within 3-5 business days. Contact your bank if it takes longer.' },
+    { cat:'payment', q:'How do I apply a coupon code?', a:'On the cart page, you\'ll find an "Apply Coupon" section. Enter your coupon code and click Apply. The discount will be shown in your bill summary before payment.' },
+    { cat:'account', q:'I forgot my password. How do I reset it?', a:'On the login page, click "Forgot Password" and enter your registered email or phone number. You\'ll receive an OTP or reset link to create a new password.' },
+    { cat:'account', q:'How do I change my delivery address?', a:'Go to your Profile → Saved Addresses. You can edit existing addresses or add new ones. During checkout, you can also select or add a different address.' },
+    { cat:'account', q:'How do I delete my BiteNext account?', a:'To delete your account, go to Profile → Settings → Account → Delete Account. Please note that this action is irreversible and you\'ll lose all your order history and credits.' },
+  ];
+
+  function renderFAQs(query = '') {
+    const filtered = query ? FAQS.filter(f => f.q.toLowerCase().includes(query.toLowerCase()) || f.a.toLowerCase().includes(query.toLowerCase())) : FAQS;
+    document.getElementById('faqContainer').innerHTML = filtered.length ? filtered.map((f, i) => `
+      <div class="faq-item" id="faq-${i}">
+        <div class="faq-question" onclick="toggleFAQ(${i})">
+          <span>${f.q}</span>
+          <span class="faq-toggle">+</span>
+        </div>
+        <div class="faq-answer">${f.a}</div>
+      </div>`).join('') : '<div style="padding:40px;text-align:center;color:var(--text-muted)">No FAQs found for your search.</div>';
+  }
+
+  function toggleFAQ(i) {
+    const item = document.getElementById('faq-' + i);
+    item.classList.toggle('open');
+  }
+
+  function filterFAQs(q) { renderFAQs(q); }
+
+  function scrollToFAQ(cat) {
+    document.getElementById('faqContainer').scrollIntoView({ behavior: 'smooth' });
+    renderFAQs(cat === 'order' ? 'order' : cat === 'payment' ? 'payment' : 'account');
+    document.getElementById('helpSearch').value = cat;
+  }
+
+  function submitForm() {
+    const name = document.getElementById('cName').value;
+    const email = document.getElementById('cEmail').value;
+    const msg = document.getElementById('cMessage').value;
+    if (!name || !email || !msg) { showToast('Please fill all required fields'); return; }
+    showToast('✅ Your message has been submitted! We\'ll reply within 24 hours.');
+    document.getElementById('cName').value = '';
+    document.getElementById('cEmail').value = '';
+    document.getElementById('cPhone').value = '';
+    document.getElementById('cMessage').value = '';
+    document.getElementById('cCategory').value = '';
+  }
+
+  renderFAQs();
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Detail | BiteNext</title>
+  <meta name="description" content="View menu, photos, and reviews of top restaurants on BiteNext.">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* Hero */
+    .rest-hero { position: relative; height: 340px; overflow: hidden; }
+    .rest-hero img { width: 100%; height: 100%; object-fit: cover; }
+    .rest-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 55%);
+    }
+    .rest-hero-content {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 28px 32px; color: white;
+    }
+    .rest-hero-content h1 { font-size: 34px; font-weight: 800; margin-bottom: 6px; }
+    .rest-hero-meta { display: flex; align-items: center; gap: 12px; font-size: 14px; flex-wrap: wrap; }
+    .rest-hero-meta .badge-white {
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+      padding: 4px 12px; border-radius: var(--radius-pill); font-size: 13px;
+    }
+
+    /* Sticky tabs */
+    .rest-tabs {
+      position: sticky; top: 64px; z-index: 100;
+      background: white; border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .rest-tabs-inner {
+      display: flex; gap: 0; max-width: 1200px; margin: 0 auto;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .rest-tabs-inner::-webkit-scrollbar { display: none; }
+    .rest-tab {
+      padding: 16px 24px; font-size: 15px; font-weight: 600; color: var(--text-secondary);
+      border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .rest-tab:hover { color: var(--red); }
+    .rest-tab.active { color: var(--red); border-bottom-color: var(--red); }
+
+    /* Layout */
+    .rest-layout {
+      display: grid; grid-template-columns: 1fr 360px; gap: 32px;
+      max-width: 1200px; margin: 0 auto; padding: 32px 20px;
+    }
+
+    /* Menu */
+    .menu-categories { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .menu-cat-btn {
+      padding: 7px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 500; cursor: pointer; transition: all var(--transition); background: white;
+    }
+    .menu-cat-btn:hover, .menu-cat-btn.active { border-color: var(--red); color: var(--red); background: var(--red-light); }
+    .menu-section-title {
+      font-size: 20px; font-weight: 700; padding: 20px 0 4px; margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .menu-section-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+    /* Order Card (right sidebar) */
+    .order-card {
+      background: white; border-radius: var(--radius-md);
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+      position: sticky; top: 120px; overflow: hidden;
+    }
+    .order-card-header {
+      background: var(--red); color: white; padding: 16px 20px;
+    }
+    .order-card-header h3 { font-size: 16px; font-weight: 700; }
+    .order-card-header p { font-size: 13px; opacity: 0.85; margin-top: 2px; }
+    .order-card-body { padding: 20px; }
+    .order-timing { display: flex; gap: 12px; margin-bottom: 16px; }
+    .timing-box {
+      flex: 1; text-align: center; padding: 12px; background: var(--bg);
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+    .timing-box .tb-val { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .timing-box .tb-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .order-rating-row { display: flex; gap: 12px; margin-bottom: 20px; }
+    .rating-big {
+      flex: 1; text-align: center; padding: 12px; background: var(--bg);
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+    }
+    .rating-big .rb-val { font-size: 24px; font-weight: 800; color: var(--green); }
+    .rating-big .rb-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Reviews */
+    .reviews-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .review-rating-summary {
+      background: white; border-radius: var(--radius-md); padding: 24px;
+      border: 1px solid var(--border); margin-bottom: 24px;
+      display: flex; gap: 32px; align-items: center;
+    }
+    .rrs-score { text-align: center; }
+    .rrs-score .score { font-size: 56px; font-weight: 900; color: var(--green); line-height: 1; }
+    .rrs-score .score-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .rating-bars { flex: 1; }
+    .rating-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .rating-bar-row span { font-size: 13px; color: var(--text-secondary); min-width: 30px; }
+    .rating-bar-track { flex: 1; height: 6px; background: #f0f0f0; border-radius: 3px; overflow: hidden; }
+    .rating-bar-fill { height: 100%; background: var(--green); border-radius: 3px; }
+
+    /* Photos grid */
+    .photos-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .photos-grid img { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); cursor: pointer; transition: transform 0.3s; }
+    .photos-grid img:hover { transform: scale(1.03); }
+
+    @media (max-width: 900px) {
+      .rest-layout { grid-template-columns: 1fr; }
+      .photos-grid { grid-template-columns: repeat(2, 1fr); }
+      .reviews-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+<div id="toast"></div>
+
+<!-- Hero -->
+<div class="rest-hero" id="restHero">
+  <img id="restHeroImg" src="" alt="Restaurant">
+  <div class="rest-hero-overlay"></div>
+  <div class="rest-hero-content">
+    <div style="margin-bottom:8px">
+      <a href="restaurants.html" style="color:rgba(255,255,255,0.75);font-size:13px;font-weight:500">← Back to Restaurants</a>
+    </div>
+    <h1 id="restName">Loading...</h1>
+    <div class="rest-hero-meta">
+      <span class="rating green" style="font-size:14px">★ <span id="restRating">4.0</span></span>
+      <span class="badge-white" id="restCuisine">Cuisine</span>
+      <span class="badge-white" id="restPrice">₹400 for two</span>
+      <span class="badge-white" id="restTiming">10 AM – 11 PM</span>
+      <span class="badge-white" id="restLocation">Location</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="rest-tabs">
+  <div class="rest-tabs-inner">
+    <div class="rest-tab active" onclick="showTab('order', this)">📋 Order Online</div>
+    <div class="rest-tab" onclick="showTab('overview', this)">ℹ️ Overview</div>
+    <div class="rest-tab" onclick="showTab('reviews', this)">⭐ Reviews</div>
+    <div class="rest-tab" onclick="showTab('photos', this)">📷 Photos</div>
+  </div>
+</div>
+
+<!-- Content -->
+<div class="rest-layout">
+  <!-- Left: Dynamic content -->
+  <div>
+    <!-- ORDER TAB -->
+    <div id="tab-order">
+      <div class="menu-categories" id="menuCats"></div>
+      <div id="menuItems"></div>
+    </div>
+
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" style="display:none">
+      <div class="card" style="padding:24px;margin-bottom:20px">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">About the Restaurant</h3>
+        <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:20px" id="restAbout"></p>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">CUISINES</div><div style="font-size:14px;font-weight:600" id="aboutCuisine"></div></div>
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">AVERAGE COST</div><div style="font-size:14px;font-weight:600" id="aboutPrice"></div></div>
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">TIMING</div><div style="font-size:14px;font-weight:600" id="aboutTiming"></div></div>
+          <div><div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">LOCATION</div><div style="font-size:14px;font-weight:600" id="aboutLocation"></div></div>
+        </div>
+      </div>
+      <!-- Address Card -->
+      <div class="card" style="padding:24px">
+        <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">📍 Address & Directions</h3>
+        <div style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9);height:180px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;margin-bottom:12px">🗺️</div>
+        <p style="font-size:14px;color:var(--text-secondary);line-height:1.6" id="restFullAddress"></p>
+        <a href="https://maps.google.com" target="_blank" class="btn btn-outline btn-sm" style="margin-top:12px">Open in Google Maps →</a>
+      </div>
+    </div>
+
+    <!-- REVIEWS TAB -->
+    <div id="tab-reviews" style="display:none">
+      <div class="review-rating-summary">
+        <div class="rrs-score">
+          <div class="score" id="reviewScore">4.3</div>
+          <div class="stars" style="justify-content:center;margin-top:6px">★★★★☆</div>
+          <div class="score-label" id="reviewCountLabel">2,143 ratings</div>
+        </div>
+        <div class="rating-bars">
+          <div class="rating-bar-row"><span>★5</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:60%"></div></div><span>1.4k</span></div>
+          <div class="rating-bar-row"><span>★4</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:28%"></div></div><span>600</span></div>
+          <div class="rating-bar-row"><span>★3</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:8%;background:var(--yellow)"></div></div><span>180</span></div>
+          <div class="rating-bar-row"><span>★2</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:3%;background:var(--orange)"></div></div><span>50</span></div>
+          <div class="rating-bar-row"><span>★1</span><div class="rating-bar-track"><div class="rating-bar-fill" style="width:1%;background:var(--red)"></div></div><span>20</span></div>
+        </div>
+      </div>
+
+      <div class="reviews-grid" id="reviewsList"></div>
+    </div>
+
+    <!-- PHOTOS TAB -->
+    <div id="tab-photos" style="display:none">
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:16px">Gallery & Photos</h3>
+      <div class="photos-grid" id="photosGrid"></div>
+    </div>
+  </div>
+
+  <!-- Right: Order sidebar -->
+  <div>
+    <div class="order-card">
+      <div class="order-card-header">
+        <h3>🛵 Order Online</h3>
+        <p id="sidebarDeliveryTime">Delivery in 25–30 minutes</p>
+      </div>
+      <div class="order-card-body">
+        <div class="order-timing">
+          <div class="timing-box"><div class="tb-val" id="sbTime">25</div><div class="tb-label">mins time</div></div>
+          <div class="timing-box"><div class="tb-val">FREE</div><div class="tb-label">delivery</div></div>
+        </div>
+        <div class="order-rating-row">
+          <div class="rating-big"><div class="rb-val" id="sbRating">4.3</div><div class="stars" style="justify-content:center;font-size:11px;margin-top:4px">★★★★☆</div><div class="rb-label" id="sbReviewsCount">4.8k ratings</div></div>
+          <div class="rating-big" style="border-color:var(--orange)"><div class="rb-val" style="color:var(--orange)" id="sbPrice">₹350</div><div class="rb-label">avg. for two</div></div>
+        </div>
+        <div style="margin-bottom:16px;padding:12px;background:var(--red-light);border-radius:8px">
+          <div style="font-size:13px;font-weight:700;color:var(--red)" id="sbOffer">🎉 Special Offer Available</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px">Use coupon: BITENEXT20 on checkout</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-bottom:10px" onclick="document.querySelector('#tab-order').scrollIntoView({behavior:'smooth'})">Explore Menu →</button>
+        <button class="btn btn-outline" style="width:100%" onclick="window.location='dining.html'">Reserve a Table</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Float -->
+<div class="cart-float" onclick="window.location='cart.html'">
+  <div class="cart-float-info"><strong>0 items</strong>₹0 total</div>
+  <div class="cart-float-action">View Cart →</div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  injectNavbar('restaurants'); injectFooter();
+
+  // Get restaurant ID from URL
+  const params = new URLSearchParams(window.location.search);
+  const restId = parseInt(params.get('id')) || 1;
+
+  // Find restaurant from central dataset
+  const restaurant = (typeof RESTAURANTS_DATA !== 'undefined' ? RESTAURANTS_DATA.find(r => r.id === restId) : null) || RESTAURANTS_DATA[0];
+
+  // Render header details
+  document.getElementById('restHeroImg').src = restaurant.heroImg || restaurant.img;
+  document.getElementById('restName').textContent = restaurant.name;
+  document.getElementById('restRating').textContent = restaurant.rating;
+  document.getElementById('restCuisine').textContent = restaurant.cuisine;
+  document.getElementById('restPrice').textContent = restaurant.priceText;
+  document.getElementById('restTiming').textContent = restaurant.timing;
+  document.getElementById('restLocation').textContent = restaurant.location;
+
+  // Overview
+  document.getElementById('restAbout').textContent = restaurant.about;
+  document.getElementById('aboutCuisine').textContent = restaurant.cuisine;
+  document.getElementById('aboutPrice').textContent = restaurant.priceText;
+  document.getElementById('aboutTiming').textContent = restaurant.timing;
+  document.getElementById('aboutLocation').textContent = restaurant.location;
+  document.getElementById('restFullAddress').textContent = restaurant.address || restaurant.location;
+
+  // Sidebar details
+  document.getElementById('sidebarDeliveryTime').textContent = `Delivery in ${restaurant.time}`;
+  document.getElementById('sbTime').textContent = restaurant.time.split(' ')[0];
+  document.getElementById('sbRating').textContent = restaurant.rating;
+  document.getElementById('sbReviewsCount').textContent = restaurant.reviewsCount;
+  document.getElementById('sbPrice').textContent = `₹${restaurant.price}`;
+  if (restaurant.offer) document.getElementById('sbOffer').textContent = `🎉 ${restaurant.offer}`;
+
+  // Tab switcher
+  function showTab(tab, el) {
+    document.querySelectorAll('[id^=tab-]').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.rest-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).style.display = 'block';
+    if (el) el.classList.add('active');
+  }
+
+  // Render Menu
+  const MENU_DATA = restaurant.menu;
+  const cats = Object.keys(MENU_DATA);
+
+  document.getElementById('menuCats').innerHTML = cats.map((c, i) =>
+    `<button class="menu-cat-btn ${i===0?'active':''}" onclick="scrollToSection('${c}',this)">${c}</button>`).join('');
+
+  document.getElementById('menuItems').innerHTML = cats.map(cat => `
+    <div id="section-${cat.replace(/\s+/g,'_')}">
+      <div class="menu-section-title">${cat}</div>
+      <div class="menu-section-count">${MENU_DATA[cat].length} items</div>
+      ${MENU_DATA[cat].map(item => `
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="veg-icon" style="border-color:${item.veg?'var(--green)':'var(--red)'}">
+              <div class="dot" style="background:${item.veg?'var(--green)':'var(--red)'}"></div>
+            </div>
+            <div class="mi-name">${item.name}</div>
+            <div class="mi-price">₹${item.price} ${item.offer ? `<span class="badge badge-red" style="margin-left:8px">${item.offer}</span>` : ''}</div>
+            <div class="mi-desc">${item.desc}</div>
+          </div>
+          <div class="menu-item-img">
+            <img src="${item.img}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/120x100'">
+            <div id="ctrl-${item.id}">
+              ${renderCartControl(item)}
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`).join('');
+
+  function renderCartControl(item) {
+    const qty = CartManager.getQty(item.id);
+    if (qty > 0) {
+      return `
+        <div class="qty-control">
+          <button onclick="removeItem('${item.id}')">−</button>
+          <span id="qty-${item.id}">${qty}</span>
+          <button onclick="addItem({id:'${item.id}',name:'${item.name.replace(/'/g,"\\'")}',price:${item.price}})">+</button>
+        </div>`;
+    }
+    return `<button class="add-btn" onclick="addItem({id:'${item.id}',name:'${item.name.replace(/'/g,"\\'")}',price:${item.price}})">ADD</button>`;
+  }
+
+  function addItem(item) {
+    CartManager.add(item);
+    const ctrl = document.getElementById('ctrl-' + item.id);
+    if (ctrl) ctrl.innerHTML = renderCartControl(item);
+  }
+
+  function removeItem(id) {
+    CartManager.remove(id);
+    const qty = CartManager.getQty(id);
+    const ctrl = document.getElementById('ctrl-' + id);
+    if (ctrl) {
+      if (qty === 0) {
+        // find item details
+        let itemObj = null;
+        for (const catList of Object.values(MENU_DATA)) {
+          const found = catList.find(i => i.id === id);
+          if (found) { itemObj = found; break; }
+        }
+        if (itemObj) ctrl.innerHTML = renderCartControl(itemObj);
+      } else {
+        const qEl = document.getElementById('qty-' + id);
+        if (qEl) qEl.textContent = qty;
+      }
+    }
+  }
+
+  function scrollToSection(cat, btn) {
+    document.querySelectorAll('.menu-cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('section-' + cat.replace(/\s+/g,'_')).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Reviews Tab
+  document.getElementById('reviewScore').textContent = restaurant.rating;
+  document.getElementById('reviewCountLabel').textContent = restaurant.reviewsCount;
+  document.getElementById('reviewsList').innerHTML = restaurant.reviews.map(r => `
+    <div class="review-card">
+      <div class="review-header">
+        <div class="review-avatar">${r.initials}</div>
+        <div>
+          <div class="review-user-name">${r.name}</div>
+          <div class="review-meta">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} · ${r.date}</div>
+        </div>
+      </div>
+      <div class="review-text">${r.text}</div>
+    </div>`).join('');
+
+  // Photos Tab
+  document.getElementById('photosGrid').innerHTML = restaurant.photos.map(url =>
+    `<img src="${url}" alt="Restaurant photo" onclick="showToast('Viewing high-res photo')">`).join('');
+</script>
+</body>
+</html>

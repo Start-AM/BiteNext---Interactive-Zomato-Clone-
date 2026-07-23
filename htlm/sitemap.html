@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sitemap & Directory | BiteNext Clone</title>
+  <meta name="description" content="View and access all the interactive pages in the BiteNext frontend clone project.">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* ── Custom Sitemap Styling ── */
+    .sitemap-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* Page Categories Filter */
+    .sitemap-filters {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .sitemap-filter {
+      padding: 10px 22px;
+      border: 1.5px solid var(--border);
+      background: white;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .sitemap-filter:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--red-light);
+    }
+    .sitemap-filter.active {
+      background: var(--red);
+      color: white;
+      border-color: var(--red);
+      box-shadow: 0 4px 12px rgba(226, 55, 68, 0.2);
+    }
+
+    /* Grid layout */
+    .sitemap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+      margin-bottom: 48px;
+    }
+
+    /* Card Style */
+    .sitemap-card {
+      background: white;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .sitemap-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--border);
+      transition: background var(--transition);
+    }
+    .sitemap-card:hover::before {
+      background: var(--red);
+    }
+    .sitemap-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(226, 55, 68, 0.2);
+    }
+
+    .card-top {
+      margin-bottom: 20px;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .badge-core { background: #E3F2FD; color: #1E88E5; }
+    .badge-order { background: #E8F5E9; color: #43A047; }
+    .badge-user { background: #FFF3E0; color: #FB8C00; }
+    .badge-support { background: #EDE7F6; color: #5E35B1; }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .card-icon {
+      font-size: 24px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .card-filename {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .card-features {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+    .feature-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      margin: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .card-btn {
+      margin-top: 24px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+    .stat-box h3 {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--red);
+    }
+    .stat-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .stats-bar { grid-template-columns: 1fr; }
+      .sitemap-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar-placeholder"></div>
+<div id="toast"></div>
+
+<!-- ══ BANNER ══ -->
+<section class="page-banner">
+  <div class="container">
+    <h1>BiteNext Sitemap Directory</h1>
+    <p>Discover, explore, and jump directly into any of the 11 fully functional frontend pages built for this clone.</p>
+  </div>
+</section>
+
+<!-- ══ SITEMAP CONTENT ══ -->
+<div class="sitemap-container">
+  
+  <!-- Stats Summary -->
+  <div class="stats-bar">
+    <div class="stat-box">
+      <h3>11</h3>
+      <p>Interactive Pages</p>
+    </div>
+    <div class="stat-box">
+      <h3>100%</h3>
+      <p>Mobile Responsive</p>
+    </div>
+    <div class="stat-box">
+      <h3>Active</h3>
+      <p>State & Cart Sync</p>
+    </div>
+    <div class="stat-box">
+      <h3>Pure</h3>
+      <p>HTML, CSS & Vanilla JS</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="sitemap-filters">
+    <button class="sitemap-filter active" onclick="filterSitemap('all', this)">All Pages</button>
+    <button class="sitemap-filter" onclick="filterSitemap('core', this)">Core Experience</button>
+    <button class="sitemap-filter" onclick="filterSitemap('ordering', this)">Ordering & Checkout</button>
+    <button class="sitemap-filter" onclick="filterSitemap('account', this)">User Account</button>
+    <button class="sitemap-filter" onclick="filterSitemap('support', this)">FAQ & Support</button>
+  </div>
+
+  <!-- Pages Grid -->
+  <div class="sitemap-grid" id="sitemapGrid">
+    
+    <!-- 1. Homepage -->
+    <div class="sitemap-card" data-category="core">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">1</span>
+          <span class="card-badge badge-core">Core Flow</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🏠</span>
+          <h2 class="card-title">Homepage</h2>
+        </div>
+        <span class="card-filename">index.html</span>
+        <p class="card-desc">The landing gateway showcasing BiteNext's signature hero search bar, active city location picker, food category circles, and popular collections.</p>
+        <div class="card-features">
+          <span class="feature-tag">Location Modal</span>
+          <span class="feature-tag">Dynamic Search bar</span>
+          <span class="feature-tag">Collection links</span>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 2. Restaurant Listing -->
+    <div class="sitemap-card" data-category="ordering">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">2</span>
+          <span class="card-badge badge-order">Ordering</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🍽️</span>
+          <h2 class="card-title">Restaurant Listing</h2>
+        </div>
+        <span class="card-filename">restaurants.html</span>
+        <p class="card-desc">Browse food spots with a layout containing advanced filter chips, sorting dropdowns, star ratings, and an interactive sidebar filter mechanism.</p>
+        <div class="card-features">
+          <span class="feature-tag">Star Ratings</span>
+          <span class="feature-tag">Filter Toggles</span>
+          <span class="feature-tag">Cuisine Tags</span>
+        </div>
+      </div>
+      <a href="restaurants.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 3. Restaurant Detail -->
+    <div class="sitemap-card" data-category="ordering">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">3</span>
+          <span class="card-badge badge-order">Ordering</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🍔</span>
+          <h2 class="card-title">Restaurant Detail</h2>
+        </div>
+        <span class="card-filename">restaurant-detail.html</span>
+        <p class="card-desc">Full restaurant showcase including interactive menu tabs (Order Online, Reviews, Photos, Book Table), reviews list, and active menu items with add-to-cart buttons.</p>
+        <div class="card-features">
+          <span class="feature-tag">Menu Tabs</span>
+          <span class="feature-tag">Add to Cart</span>
+          <span class="feature-tag">User Reviews</span>
+        </div>
+      </div>
+      <a href="restaurant-detail.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 4. Online Delivery -->
+    <div class="sitemap-card" data-category="ordering">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">4</span>
+          <span class="card-badge badge-order">Ordering</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🛵</span>
+          <h2 class="card-title">Order Online</h2>
+        </div>
+        <span class="card-filename">order.html</span>
+        <p class="card-desc">Simplified food order list featuring vertical category sidebar navigation, live search filters for dishes, and instant quantity controls that link directly to the cart state.</p>
+        <div class="card-features">
+          <span class="feature-tag">Category Anchors</span>
+          <span class="feature-tag">Dish Search</span>
+          <span class="feature-tag">Cart Sync</span>
+        </div>
+      </div>
+      <a href="order.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 5. Dining Out -->
+    <div class="sitemap-card" data-category="core">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">5</span>
+          <span class="card-badge badge-core">Core Flow</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🥂</span>
+          <h2 class="card-title">Dining Out</h2>
+        </div>
+        <span class="card-filename">dining.html</span>
+        <p class="card-desc">Browse premium dine-in spots and reserve a table. Features an interactive Booking Modal with slot selectors, date picking, and guest selectors.</p>
+        <div class="card-features">
+          <span class="feature-tag">Table Reservation</span>
+          <span class="feature-tag">Date/Time Slots</span>
+          <span class="feature-tag">Guest Counter</span>
+        </div>
+      </div>
+      <a href="dining.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 6. Search Results -->
+    <div class="sitemap-card" data-category="core">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">6</span>
+          <span class="card-badge badge-core">Core Flow</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🔍</span>
+          <h2 class="card-title">Search Results</h2>
+        </div>
+        <span class="card-filename">search.html</span>
+        <p class="card-desc">Dedicated search results directory supporting tabs for restaurants, dishes, or collections, and responsive list/grid toggle configurations.</p>
+        <div class="card-features">
+          <span class="feature-tag">Filter Sidebar</span>
+          <span class="feature-tag">View toggles</span>
+          <span class="feature-tag">Keyword match</span>
+        </div>
+      </div>
+      <a href="search.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 7. Cart & Checkout -->
+    <div class="sitemap-card" data-category="ordering">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">7</span>
+          <span class="card-badge badge-order">Ordering</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🛒</span>
+          <h2 class="card-title">Cart & Checkout</h2>
+        </div>
+        <span class="card-filename">cart.html</span>
+        <p class="card-desc">Manage order quantity, apply mock promo codes (e.g. BITENEXT20), select address, choose a payment method, and complete simulated checkout with order success overlay screens.</p>
+        <div class="card-features">
+          <span class="feature-tag">Promo Coupon</span>
+          <span class="feature-tag">Receipt Calc</span>
+          <span class="feature-tag">Order Success Modal</span>
+        </div>
+      </div>
+      <a href="cart.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 8. User Profile -->
+    <div class="sitemap-card" data-category="account">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">8</span>
+          <span class="card-badge badge-user">User Account</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">👤</span>
+          <h2 class="card-title">User Profile</h2>
+        </div>
+        <span class="card-filename">profile.html</span>
+        <p class="card-desc">A dashboard for users containing list widgets for past order history (with quick reorder CTAs), saved addresses, favorites list, profile editor details, and settings toggles.</p>
+        <div class="card-features">
+          <span class="feature-tag">Profile Edit Form</span>
+          <span class="feature-tag">Reorder Button</span>
+          <span class="feature-tag">Settings Toggle</span>
+        </div>
+      </div>
+      <a href="profile.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 9. Login Page -->
+    <div class="sitemap-card" data-category="account">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">9</span>
+          <span class="card-badge badge-user">User Account</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">🔑</span>
+          <h2 class="card-title">Login Page</h2>
+        </div>
+        <span class="card-filename">login.html</span>
+        <p class="card-desc">A beautifully crafted authentication screen illustrating standard tabs, 10-digit validation, simulated OTP code fields, Google & Facebook connect options.</p>
+        <div class="card-features">
+          <span class="feature-tag">Form Tab Toggle</span>
+          <span class="feature-tag">OTP verification</span>
+          <span class="feature-tag">Social Buttons</span>
+        </div>
+      </div>
+      <a href="login.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 10. Register Page -->
+    <div class="sitemap-card" data-category="account">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">10</span>
+          <span class="card-badge badge-user">User Account</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">✨</span>
+          <h2 class="card-title">Register Page</h2>
+        </div>
+        <span class="card-filename">register.html</span>
+        <p class="card-desc">Dedicated account creation signup wizard capturing Full Name, Email address, mobile phone, credentials setup and terms approval checks.</p>
+        <div class="card-features">
+          <span class="feature-tag">Email Validation</span>
+          <span class="feature-tag">Phone limits</span>
+          <span class="feature-tag">Instant signup</span>
+        </div>
+      </div>
+      <a href="register.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+    <!-- 11. Help & Support -->
+    <div class="sitemap-card" data-category="support">
+      <div class="card-top">
+        <div class="card-meta">
+          <span class="card-num">11</span>
+          <span class="card-badge badge-support">FAQ & Help</span>
+        </div>
+        <div class="card-title-wrap">
+          <span class="card-icon">❓</span>
+          <h2 class="card-title">Help & FAQs</h2>
+        </div>
+        <span class="card-filename">contact.html</span>
+        <p class="card-desc">FAQ lookup board containing responsive dropdown accordion components, quick help categories, support feedback forms, and an organization team directory grid.</p>
+        <div class="card-features">
+          <span class="feature-tag">Accordion FAQs</span>
+          <span class="feature-tag">FAQ Filter search</span>
+          <span class="feature-tag">Help Tickets form</span>
+        </div>
+      </div>
+      <a href="contact.html" class="btn btn-outline btn-sm card-btn">Open Page →</a>
+    </div>
+
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  injectNavbar('sitemap');
+  injectFooter();
+
+  function filterSitemap(category, btnEl) {
+    document.querySelectorAll('.sitemap-filter').forEach(btn => btn.classList.remove('active'));
+    btnEl.classList.add('active');
+
+    const cards = document.querySelectorAll('.sitemap-card');
+    cards.forEach(card => {
+      const cardCategory = card.getAttribute('data-category');
+      if (category === 'all' || cardCategory === category) {
+        card.style.display = 'flex';
+        card.classList.add('animate-fade');
+      } else {
+        card.style.display = 'none';
+        card.classList.remove('animate-fade');
+      }
+    });
+  }
+</script>
+</body>
+</html>

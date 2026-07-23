@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | BiteNext</title>
+  <meta name="description" content="Login or sign up to BiteNext to order food and discover restaurants near you.">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); min-height: 100vh; }
+
+    .auth-page {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .auth-container {
+      display: grid; grid-template-columns: 1fr 1fr; max-width: 900px; width: 100%;
+      background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.4);
+    }
+    /* Left side */
+    .auth-left {
+      background: linear-gradient(135deg, var(--red) 0%, #c73652 60%, #a02040 100%);
+      padding: 48px 40px; display: flex; flex-direction: column; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before {
+      content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+      background: rgba(255,255,255,0.05); top: -100px; right: -100px;
+    }
+    .auth-left::after {
+      content: ''; position: absolute; width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(255,255,255,0.05); bottom: -50px; left: -50px;
+    }
+    .auth-left-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 28px; font-weight: 900; color: white; margin-bottom: 32px; z-index: 1;
+    }
+    .auth-left-logo img { width: 44px; height: 44px; border-radius: 10px; }
+    .auth-left h2 { font-size: 28px; font-weight: 800; color: white; margin-bottom: 12px; z-index: 1; position: relative; line-height: 1.3; }
+    .auth-left p { font-size: 15px; color: rgba(255,255,255,0.8); z-index: 1; position: relative; line-height: 1.7; }
+    .auth-features { margin-top: 32px; z-index: 1; position: relative; }
+    .auth-feature {
+      display: flex; align-items: center; gap: 12px;
+      color: rgba(255,255,255,0.9); font-size: 14px; margin-bottom: 16px;
+    }
+    .auth-feature .icon {
+      width: 36px; height: 36px; background: rgba(255,255,255,0.15);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+
+    /* Right side */
+    .auth-right { padding: 48px 40px; }
+    .auth-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 32px; }
+    .auth-tab {
+      flex: 1; text-align: center; padding: 12px; font-size: 16px; font-weight: 600;
+      color: var(--text-muted); border-bottom: 3px solid transparent; cursor: pointer;
+      transition: all var(--transition); margin-bottom: -2px;
+    }
+    .auth-tab.active { color: var(--red); border-bottom-color: var(--red); }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; animation: fadeIn 0.3s ease; }
+
+    /* Phone input */
+    .phone-input-wrap { display: flex; border: 1.5px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; transition: border-color var(--transition); margin-bottom: 20px; }
+    .phone-input-wrap:focus-within { border-color: var(--red); }
+    .phone-prefix {
+      display: flex; align-items: center; gap: 6px; padding: 14px 12px;
+      background: var(--bg); font-size: 14px; font-weight: 600; white-space: nowrap;
+      border-right: 1px solid var(--border);
+    }
+    .phone-input-wrap input { flex: 1; border: none; padding: 14px; font-size: 15px; outline: none; }
+
+    /* OTP */
+    .otp-inputs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .otp-input {
+      flex: 1; height: 52px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      text-align: center; font-size: 20px; font-weight: 700; outline: none;
+      transition: border-color var(--transition);
+    }
+    .otp-input:focus { border-color: var(--red); }
+
+    /* Social login */
+    .social-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+    .social-divider span { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+    .social-divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+    .social-btns { display: flex; flex-direction: column; gap: 10px; }
+    .social-btn {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 500; cursor: pointer; transition: all var(--transition);
+      background: white;
+    }
+    .social-btn:hover { border-color: #aaa; background: var(--bg); }
+    .social-btn .social-icon { width: 24px; height: 24px; }
+
+    .resend-otp { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .resend-otp a { color: var(--red); font-weight: 600; cursor: pointer; }
+
+    @media (max-width: 680px) {
+      .auth-container { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div id="toast"></div>
+
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 24px;display:flex;align-items:center;gap:12px">
+  <a href="index.html" style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;color:white">
+    <img src="logo.png" style="width:32px;height:32px;border-radius:8px" alt="BiteNext" onerror="this.src='logo.png'">
+    BiteNext
+  </a>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-container">
+    <!-- Left -->
+    <div class="auth-left">
+      <div class="auth-left-logo">
+        <img src="logo.png" alt="BiteNext" onerror="this.src='logo.png'">
+        BiteNext
+      </div>
+      <h2>India's best restaurants at your doorstep</h2>
+      <p>Order food, discover restaurants, and enjoy dining out – all in one place.</p>
+      <div class="auth-features">
+        <div class="auth-feature"><div class="icon">🛵</div> Fast food delivery in 30 minutes</div>
+        <div class="auth-feature"><div class="icon">🍽️</div> Table reservations at top restaurants</div>
+        <div class="auth-feature"><div class="icon">⭐</div> Discover and review restaurants</div>
+        <div class="auth-feature"><div class="icon">🎉</div> Exclusive deals and offers</div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="auth-right">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login', this)" id="loginTabBtn">Login</div>
+        <div class="auth-tab" onclick="switchAuthTab('signup', this)" id="signupTabBtn">Create Account</div>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-form active" id="loginForm">
+        <div id="loginStep1">
+          <h3 style="font-size:22px;font-weight:700;margin-bottom:6px">Welcome back! 👋</h3>
+          <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px">Log in with your phone number</p>
+
+          <div class="phone-input-wrap">
+            <div class="phone-prefix">🇮🇳 +91</div>
+            <input type="tel" id="loginPhone" placeholder="Enter your phone number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')">
+          </div>
+
+          <button class="btn btn-primary" style="width:100%;margin-bottom:16px" onclick="sendOTP('login')">Continue →</button>
+
+          <div class="social-divider"><hr><span>or continue with</span><hr></div>
+          <div class="social-btns">
+            <button class="social-btn" onclick="socialLogin('Google')">
+              <svg class="social-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Continue with Google
+            </button>
+            <button class="social-btn" onclick="socialLogin('Facebook')">
+              <span class="social-icon" style="font-size:24px;text-align:center;line-height:1;color:#1877F2">f</span>
+              Continue with Facebook
+            </button>
+          </div>
+        </div>
+
+        <!-- OTP Step -->
+        <div id="loginStep2" style="display:none">
+          <div style="font-size:32px;text-align:center;margin-bottom:12px">📱</div>
+          <h3 style="font-size:20px;font-weight:700;margin-bottom:6px;text-align:center">Verify your number</h3>
+          <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px;text-align:center">OTP sent to +91 <span id="otpPhone"></span></p>
+          <div class="otp-inputs">
+            <input class="otp-input" id="otp1" maxlength="1" oninput="otpNav(this,'otp2')" type="tel">
+            <input class="otp-input" id="otp2" maxlength="1" oninput="otpNav(this,'otp3')" type="tel">
+            <input class="otp-input" id="otp3" maxlength="1" oninput="otpNav(this,'otp4')" type="tel">
+            <input class="otp-input" id="otp4" maxlength="1" oninput="otpNav(this,'otp5')" type="tel">
+            <input class="otp-input" id="otp5" maxlength="1" oninput="otpNav(this,'otp6')" type="tel">
+            <input class="otp-input" id="otp6" maxlength="1" type="tel">
+          </div>
+          <p class="resend-otp">Didn't receive? <a onclick="showToast('OTP resent!')">Resend OTP</a> &nbsp;|&nbsp; <a onclick="document.getElementById('loginStep1').style.display='block';document.getElementById('loginStep2').style.display='none'">Change number</a></p>
+          <button class="btn btn-primary" style="width:100%" onclick="verifyOTP()">Verify & Login →</button>
+        </div>
+      </div>
+
+      <!-- Signup Form -->
+      <div class="auth-form" id="signupForm">
+        <h3 style="font-size:22px;font-weight:700;margin-bottom:6px">Create your account ✨</h3>
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:24px">Join millions of foodies on BiteNext</p>
+
+        <div class="form-group">
+          <label>Full Name</label>
+          <input class="form-control" id="signupName" type="text" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input class="form-control" id="signupEmail" type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div class="phone-input-wrap" style="margin-bottom:0">
+            <div class="phone-prefix">🇮🇳 +91</div>
+            <input type="tel" id="signupPhone" placeholder="10-digit phone number" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div style="position:relative">
+            <input class="form-control" id="signupPass" type="password" placeholder="Create a strong password">
+            <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text-muted)" onclick="togglePass('signupPass')">👁</span>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:20px">
+          By creating an account, you agree to our <a href="contact.html" style="color:var(--red)">Terms of Service</a> and <a href="contact.html" style="color:var(--red)">Privacy Policy</a>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%" onclick="doSignup()">Create Account →</button>
+
+        <div class="social-divider"><hr><span>or sign up with</span><hr></div>
+        <div class="social-btns">
+          <button class="social-btn" onclick="socialLogin('Google')">
+            <svg class="social-icon" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Continue with Google
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+  function switchAuthTab(tab, el) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    if (el) el.classList.add('active');
+    document.getElementById(tab + 'Form').classList.add('active');
+  }
+
+  function sendOTP(type) {
+    const phone = document.getElementById('loginPhone').value;
+    if (phone.length !== 10) { showToast('Please enter a valid 10-digit number'); return; }
+    document.getElementById('otpPhone').textContent = phone;
+    document.getElementById('loginStep1').style.display = 'none';
+    document.getElementById('loginStep2').style.display = 'block';
+    showToast('OTP sent to +91 ' + phone + ' 📱');
+    document.getElementById('otp1').focus();
+  }
+
+  function otpNav(el, nextId) {
+    if (el.value.length === 1 && nextId) document.getElementById(nextId)?.focus();
+  }
+
+  function verifyOTP() {
+    const otp = ['otp1','otp2','otp3','otp4','otp5','otp6'].map(id => document.getElementById(id).value).join('');
+    if (otp.length < 6) { showToast('Please enter the complete OTP'); return; }
+    
+    const phoneVal = document.getElementById('loginPhone').value || '98765 43210';
+    localStorage.setItem('user_name', 'Rahul Sharma');
+    localStorage.setItem('user_phone', '+91 ' + phoneVal);
+    
+    showToast('✅ Login successful! Redirecting...');
+    setTimeout(() => window.location = 'index.html', 1200);
+  }
+
+  function doSignup() {
+    const name = document.getElementById('signupName').value.trim();
+    const email = document.getElementById('signupEmail').value.trim();
+    const phone = document.getElementById('signupPhone').value.trim();
+    const pass = document.getElementById('signupPass').value;
+    if (!name || !email || phone.length !== 10 || !pass) { showToast('Please fill all fields correctly'); return; }
+    
+    localStorage.setItem('user_name', name);
+    localStorage.setItem('user_phone', '+91 ' + phone);
+    localStorage.setItem('user_email', email);
+    
+    showToast('🎉 Account created! Welcome to BiteNext!');
+    setTimeout(() => window.location = 'index.html', 1200);
+  }
+
+  function socialLogin(platform) {
+    showToast(`Connecting with ${platform}...`);
+    setTimeout(() => { 
+      localStorage.setItem('user_name', platform + ' User');
+      localStorage.setItem('user_phone', '+91 99999 88888');
+      showToast(`✅ Logged in with ${platform}! Redirecting...`); 
+      setTimeout(() => window.location = 'index.html', 1200); 
+    }, 1200);
+  }
+
+  function togglePass(id) {
+    const el = document.getElementById(id);
+    el.type = el.type === 'password' ? 'text' : 'password';
+  }
+
+  // Parse tab parameter from URL
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'signup') {
+    switchAuthTab('signup', document.getElementById('signupTabBtn'));
+  }
+</script>
+</body>
+</html>
