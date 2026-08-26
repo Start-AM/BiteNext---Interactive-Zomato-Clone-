@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dining Out | Book a Table | BiteNext</title>
+  <meta name="description" content="Book a table at the best restaurants near you. Explore dining collections and exclusive deals.">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <style>
+    /* Dining Hero */
+    .dining-hero {
+      position: relative; min-height: 500px;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      display: flex; align-items: center; overflow: hidden;
+      padding: 40px 0;
+    }
+    .dining-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&h=600&fit=crop') center/cover;
+      opacity: 0.25;
+    }
+    .dining-hero-inner {
+      display: flex; justify-content: space-between; align-items: center; gap: 40px;
+      width: 100%; position: relative; z-index: 2;
+    }
+    .dining-hero-content {
+      max-width: 600px; color: white;
+    }
+    .dining-hero-content .tag {
+      display: inline-block; background: var(--red); color: white;
+      padding: 5px 14px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+    }
+    .dining-hero-content h1 { font-size: 44px; font-weight: 900; margin-bottom: 16px; line-height: 1.1; }
+    .dining-hero-content p { font-size: 18px; opacity: 0.85; margin-bottom: 32px; }
+
+    /* Book table widget */
+    .book-table-form {
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.25); border-radius: var(--radius-lg);
+      padding: 28px; width: 440px; max-width: 100%;
+    }
+    .book-table-form h3 { font-size: 18px; font-weight: 700; color: white; margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; position: relative; }
+    .form-field label { font-size: 12px; color: rgba(255,255,255,0.85); font-weight: 600; }
+    .form-field select, .form-field input {
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+      color: white; padding: 10px 14px; border-radius: var(--radius-sm);
+      font-size: 14px; outline: none;
+    }
+    .form-field select option { background: #333; color: white; }
+    .form-field input::placeholder { color: rgba(255,255,255,0.6); }
+
+    /* Search Dropdown Suggestion */
+    .booking-suggestions {
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+      background: white; border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg); z-index: 100; max-height: 200px;
+      overflow-y: auto; display: none; border: 1px solid var(--border);
+    }
+    .booking-suggestion-item {
+      padding: 10px 14px; color: var(--text-primary); cursor: pointer;
+      font-size: 14px; font-weight: 500; transition: background var(--transition);
+    }
+    .booking-suggestion-item:hover { background: var(--bg); }
+
+    /* Collections grid */
+    .dining-collections { padding: 60px 0; }
+    .collection-big {
+      position: relative; border-radius: var(--radius-lg); overflow: hidden;
+      height: 300px; cursor: pointer; display: block;
+    }
+    .collection-big img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .collection-big:hover img { transform: scale(1.05); }
+    .collection-big .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent 55%);
+      padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; color: white;
+    }
+    .collection-big .overlay h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .collection-big .overlay p { font-size: 13px; opacity: 0.85; margin-bottom: 12px; }
+    .collection-big .overlay .place-count {
+      display: inline-block; background: rgba(255,255,255,0.25);
+      padding: 4px 12px; border-radius: var(--radius-pill); font-size: 12px;
+    }
+
+    /* Restaurant card with booking */
+    .dining-card { cursor: pointer; }
+    .dining-card .dc-img { position: relative; height: 200px; overflow: hidden; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+    .dining-card .dc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+    .dining-card:hover .dc-img img { transform: scale(1.05); }
+    .dining-card .dc-body { padding: 18px; background: white; border-radius: 0 0 var(--radius-md) var(--radius-md); border: 1px solid var(--border); border-top: none; }
+    .dc-name { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .dc-info { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+    .dc-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .dc-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--border); padding-top: 12px; }
+    .dc-cost { font-size: 13px; color: var(--text-secondary); }
+    .book-btn { background: var(--red); color: white; border: none; padding: 8px 20px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+    .book-btn:hover { background: var(--red-dark); transform: scale(1.04); }
+
+    /* Features */
+    .features-strip {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      padding: 40px 0; color: white;
+    }
+    .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+    .feature-item .fi-icon { font-size: 36px; margin-bottom: 10px; }
+    .feature-item h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .feature-item p { font-size: 13px; opacity: 0.8; }
+
+    /* Booking Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      background: white; border-radius: var(--radius-lg); padding: 32px;
+      width: 100%; max-width: 480px; position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+    .modal-close { position: absolute; top: 16px; right: 16px; font-size: 22px; cursor: pointer; color: var(--text-muted); background: none; }
+    .guest-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .guest-btn { padding: 8px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); font-size: 14px; cursor: pointer; transition: all var(--transition); background: white; }
+    .guest-btn.active, .guest-btn:hover { border-color: var(--red); background: var(--red-light); color: var(--red); }
+    .time-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .time-slot { padding: 9px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; text-align: center; cursor: pointer; transition: all var(--transition); background: white; }
+    .time-slot.active { border-color: var(--red); background: var(--red); color: white; }
+    .time-slot:hover:not(.active) { border-color: var(--red); color: var(--red); }
+
+    @media (max-width: 900px) {
+      .dining-hero-inner { flex-direction: column; align-items: stretch; }
+      .dining-hero-content h1 { font-size: 32px; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .dining-hero-content { text-align: center; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="navbar-placeholder"></div>
+<div id="toast"></div>
+
+<!-- Hero -->
+<div class="dining-hero">
+  <div class="container" style="width: 100%">
+    <div class="dining-hero-inner">
+      <div class="dining-hero-content">
+        <div class="tag">✨ Dining Out</div>
+        <h1>Book a Table at Your Favourite Restaurant</h1>
+        <p>Reserve seats, unlock exclusive dining deals, and enjoy premium experiences near you</p>
+      </div>
+
+      <div>
+        <div class="book-table-form">
+          <h3>🍽️ Reserve a Table</h3>
+          <div class="form-field" style="margin-bottom:12px">
+            <label>Search Restaurant</label>
+            <input type="text" id="widgetRestInput" placeholder="Restaurant name or location..." autocomplete="off" oninput="handleWidgetSearch(this.value)">
+            <div class="booking-suggestions" id="widgetSuggestions"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label>Date</label>
+              <input type="date" id="widgetDate">
+            </div>
+            <div class="form-field">
+              <label>Guests</label>
+              <select id="widgetGuests">
+                <option>1 Person</option>
+                <option selected>2 People</option>
+                <option>3 People</option>
+                <option>4 People</option>
+                <option>5+ People</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-field" style="margin-bottom:16px">
+            <label>Preferred Time</label>
+            <select id="widgetTime">
+              <option>7:00 PM</option>
+              <option>7:30 PM</option>
+              <option selected>8:00 PM</option>
+              <option>8:30 PM</option>
+              <option>9:00 PM</option>
+              <option>9:30 PM</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="submitWidgetBooking()">Find & Book Table →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="features-strip">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-item"><div class="fi-icon">🎁</div><h4>Exclusive Dining Deals</h4><p>Save up to 30% on fine dining</p></div>
+      <div class="feature-item"><div class="fi-icon">⚡</div><h4>Instant Confirmation</h4><p>Get instant reservation status</p></div>
+      <div class="feature-item"><div class="fi-icon">🏆</div><h4>Top Tier Places</h4><p>Curated list of premium venues</p></div>
+      <div class="feature-item"><div class="fi-icon">🎉</div><h4>Celebrations</h4><p>Custom birthday/anniversary packages</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Collections -->
+<section class="dining-collections">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">🍽️ Explore Collections</h2>
+        <p class="section-subtitle">Curated picks of the best dining experiences in your area</p>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-bottom:32px" id="diningCollections"></div>
+
+    <div class="divider"></div>
+
+    <div class="section-header" style="margin-top:32px">
+      <div>
+        <h2 class="section-title">⭐ Top Dining Spots</h2>
+        <p class="section-subtitle">Book a table in seconds at these top-rated spots</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar" style="margin-bottom:24px">
+      <div class="filter-chip active" onclick="toggleDiningFilter(this,'all')">All Dining</div>
+      <div class="filter-chip" onclick="toggleDiningFilter(this,'romantic')">💑 Romantic</div>
+      <div class="filter-chip" onclick="toggleDiningFilter(this,'family')">👨‍👩‍👧 Family</div>
+      <div class="filter-chip" onclick="toggleDiningFilter(this,'rooftop')">🌆 Rooftop</div>
+      <div class="filter-chip" onclick="toggleDiningFilter(this,'fine')">🥂 Fine Dining</div>
+    </div>
+
+    <div class="grid-3" id="diningRestaurants"></div>
+  </div>
+</section>
+
+<!-- Booking Modal -->
+<div id="bookingModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:4px" id="modalRestName">Restaurant Name</h3>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:24px">Reserve your table</p>
+
+    <div class="form-group">
+      <label>Select Date</label>
+      <input class="form-control" type="date" id="bookDate">
+    </div>
+
+    <div class="form-group">
+      <label>Number of Guests</label>
+      <div class="guest-selector">
+        <div class="guest-btn" onclick="selectGuests(this,1)">1</div>
+        <div class="guest-btn active" onclick="selectGuests(this,2)">2</div>
+        <div class="guest-btn" onclick="selectGuests(this,3)">3</div>
+        <div class="guest-btn" onclick="selectGuests(this,4)">4</div>
+        <div class="guest-btn" onclick="selectGuests(this,5)">5</div>
+        <div class="guest-btn" onclick="selectGuests(this,6)">6+</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Select Time Slot</label>
+      <div class="time-slots">
+        <div class="time-slot" onclick="selectSlot(this)">6:00 PM</div>
+        <div class="time-slot active" onclick="selectSlot(this)">7:00 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">7:30 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">8:00 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">8:30 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">9:00 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">9:30 PM</div>
+        <div class="time-slot" onclick="selectSlot(this)">10:00 PM</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Special Requests (optional)</label>
+      <textarea class="form-control" id="specialRequests" rows="2" placeholder="e.g. Window seat, anniversary, food allergies..."></textarea>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%" onclick="confirmBooking()">Confirm Booking →</button>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  injectNavbar('dining'); injectFooter();
+
+  // Date defaults
+  const today = new Date().toISOString().split('T')[0];
+  if(document.getElementById('widgetDate')) document.getElementById('widgetDate').value = today;
+  if(document.getElementById('bookDate')) document.getElementById('bookDate').value = today;
+
+  // Collections
+  const collections = typeof COLLECTIONS_DATA !== 'undefined' ? COLLECTIONS_DATA.slice(0, 3) : [];
+  document.getElementById('diningCollections').innerHTML = collections.map(c => `
+    <a class="collection-big" href="restaurants.html?collection=${c.id}">
+      <img src="${c.img}" alt="${c.title}" onerror="this.src='https://via.placeholder.com/600x300'">
+      <div class="overlay">
+        <h3>${c.title}</h3>
+        <p>${c.desc}</p>
+        <span class="place-count">📍 ${c.count}</span>
+      </div>
+    </a>`).join('');
+
+  // Restaurants
+  const allRestaurants = typeof RESTAURANTS_DATA !== 'undefined' ? RESTAURANTS_DATA : [];
+  const diningList = allRestaurants.filter(r => r.isDining);
+
+  let selectedDiningFilter = 'all';
+  let chosenGuestCount = 2;
+  let chosenTimeSlot = '7:00 PM';
+
+  function renderDiningRestaurants() {
+    const filtered = selectedDiningFilter === 'all' 
+      ? diningList 
+      : diningList.filter(r => r.tag === selectedDiningFilter || r.cuisine.toLowerCase().includes(selectedDiningFilter));
+
+    const restGrid = document.getElementById('diningRestaurants');
+    if(filtered.length === 0) {
+      restGrid.innerHTML = `
+        <div style="grid-column: 1/-1; padding: 40px; text-align: center; background: white; border-radius: 16px; border: 1px solid var(--border);">
+          <h3>No dining spots match this category</h3>
+          <p style="color: var(--text-secondary); margin-top: 6px;">Try switching to another filter or check back later.</p>
+        </div>`;
+      return;
+    }
+
+    restGrid.innerHTML = filtered.map(r => `
+      <div class="card dining-card" onclick="window.location='restaurant-detail.html?id=${r.id}'">
+        <div class="dc-img">
+          <img src="${r.img}" alt="${r.name}" onerror="this.src='https://via.placeholder.com/600x200'">
+          <div class="rc-fav" onclick="event.stopPropagation();this.classList.toggle('active');showToast('Favourites updated!')">♡</div>
+        </div>
+        <div class="dc-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <div class="dc-name">${r.name}</div>
+            <span class="rating green">★ ${r.rating}</span>
+          </div>
+          <div class="dc-info">${r.cuisine} · ${r.location}</div>
+          <div class="dc-tags">
+            ${(r.diningTags || ['Table Booking']).map(t => `<span class="badge badge-orange">${t}</span>`).join('')}
+          </div>
+          <div class="dc-footer">
+            <div class="dc-cost">💰 ${r.priceText}</div>
+            <button class="book-btn" onclick="event.stopPropagation();openBookingModal('${r.name.replace(/'/g,"\\'")}')">Book a Table</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function toggleDiningFilter(el, tag) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active'); 
+    selectedDiningFilter = tag; 
+    renderDiningRestaurants();
+  }
+
+  // Hero booking search widget suggestions
+  function handleWidgetSearch(val) {
+    const sugBox = document.getElementById('widgetSuggestions');
+    if (!val.trim()) { sugBox.style.display = 'none'; return; }
+    
+    const matches = diningList.filter(r => r.name.toLowerCase().includes(val.toLowerCase()) || r.location.toLowerCase().includes(val.toLowerCase()));
+    
+    if (matches.length > 0) {
+      sugBox.style.display = 'block';
+      sugBox.innerHTML = matches.map(r => `
+        <div class="booking-suggestion-item" onclick="selectWidgetSuggestion('${r.name.replace(/'/g,"\\'")}')">${r.name} (${r.location})</div>
+      `).join('');
+    } else {
+      sugBox.style.display = 'none';
+    }
+  }
+
+  function selectWidgetSuggestion(name) {
+    document.getElementById('widgetRestInput').value = name;
+    document.getElementById('widgetSuggestions').style.display = 'none';
+  }
+
+  function submitWidgetBooking() {
+    const restName = document.getElementById('widgetRestInput').value.trim();
+    if(!restName) { showToast('Please enter or select a restaurant!'); return; }
+    openBookingModal(restName);
+  }
+
+  // Modal handlers
+  function openBookingModal(name) {
+    document.getElementById('modalRestName').textContent = name;
+    document.getElementById('bookingModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('bookingModal').style.display = 'none';
+  }
+
+  function selectGuests(el, n) {
+    document.querySelectorAll('.guest-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    chosenGuestCount = n;
+  }
+
+  function selectSlot(el) {
+    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    chosenTimeSlot = el.textContent;
+  }
+
+  function confirmBooking() {
+    const restName = document.getElementById('modalRestName').textContent;
+    const dateVal = document.getElementById('bookDate').value;
+    const reqs = document.getElementById('specialRequests').value;
+
+    showToast(`🎉 Reservation confirmed at ${restName} for ${chosenGuestCount} guests on ${dateVal} at ${chosenTimeSlot}!`);
+    closeModal();
+    // Reset special requests
+    document.getElementById('specialRequests').value = '';
+  }
+
+  // Initialize
+  renderDiningRestaurants();
+</script>
+</body>
+</html>
