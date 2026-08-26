@@ -51,10 +51,12 @@ Since this is a client-side frontend project, you don't need any complex build c
    ```bash
    git clone <your-repository-url>
    ```
+   
 2. Navigate to the project folder:
    ```bash
    cd Clone_Zomato
    ```
+   
 3. Open `index.html` directly in any web browser, or run a local HTTP server:
    *   **Python**: `python -m http.server 8000` (Open `http://localhost:8000`)
    *   **Node.js**: `npx http-server -p 8000`
